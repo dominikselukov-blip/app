@@ -140,17 +140,30 @@ dialog textarea{line-height:1.6;resize:vertical}
 #inst li{counter-increment:n;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;font-size:18px}
 #inst li::before{content:counter(n);width:40px;height:40px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:600}
 #inst li small{display:block;font-size:15px;color:var(--dim)}#inst svg{vertical-align:-4px}
-[data-later]{margin-top:auto;color:var(--dim)}#inst [hidden]{display:none}#apk{display:grid;place-items:center;min-height:56px;font-size:18px;text-decoration:none}
+[data-later]{margin-top:auto;color:var(--dim)}#inst [hidden]{display:none}#inst li .pill,#inst li .full{display:inline-grid;place-items:center;min-height:46px;margin-top:10px;font-size:16px;color:inherit;text-decoration:none}#inst li .full{color:#000}#inst li{align-items:start}#inst li>span{padding-top:6px}#inst details{border-top:1px solid #2c2c2c;padding-top:14px}#inst summary{min-height:32px;cursor:pointer}#inst details p{color:var(--dim);font-size:15px}#code{height:150px;font-size:16px}#apk{display:grid;place-items:center;min-height:56px;font-size:18px;text-decoration:none}
 </style>
 <dialog id="inst" aria-labelledby="insth"><div data-os="ios">
 <img src="icon.png" alt="">
-<div><h1 id="insth" tabindex="-1" autofocus style="outline:0">Поставь дневник на iPhone</h1><p class="dim" style="margin-top:10px">Без App Store и компьютера.</p></div>
+<div><h1 id="insth" tabindex="-1" style="outline:0">Мой дневник для iPhone</h1><p class="dim" style="margin-top:10px">Уроки, домашка и оценки из твоего Кунделика. Нужна iOS 17 или новее.</p></div>
 <ol>
-<li><span>Нажми «Поделиться» <svg width="20" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14V2M6 5.5l4-4 4 4M6 9H3v11h14V9h-3"/></svg><small>Не видно кнопки? Сначала нажми «•••».</small></span></li>
-<li><span>Выбери «На экран „Домой“»<small>Нужно прокрутить список вниз.</small></span></li>
-<li><span>Нажми «Добавить»<small>Дальше открывай дневник с иконки.</small></span></li>
+<li><span>Установи Scriptable<small>Бесплатное приложение из App Store, дневник работает в нём.</small><a class="pill" id="store" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a></span></li>
+<li><span>Скопируй код дневника<button class="full" id="copy" type="button">Скопировать код</button></span></li>
+<li><span>Вставь его в Scriptable<small>Открой Scriptable, нажми «+» вверху, вставь код и нажми ▶ внизу.</small></span></li>
+<li><span>Нажми «Войти»<small>Логин и пароль вводятся на сайте Кунделика, дневник их не хранит. Нужен родительский аккаунт.</small></span></li>
 </ol>
-<p class="dim" style="font-size:15px">Если такого пункта нет, открой эту страницу в Safari.</p>
+<details><summary>Как сделать иконку на экране</summary><p>В Scriptable открой настройки скрипта и выбери Add to Home Screen.</p></details>
+<details><summary>Поставить без Кунделика</summary><p>В Safari нажми «Поделиться» (если не видно, сначала «•••»), потом «На экран „Домой“» и «Добавить». Уроки и оценки придётся вписывать самому.</p></details>
+<textarea id="code" readonly hidden aria-label="Код дневника">// Мой дневник
+const f = FileManager.local(), p = f.joinPath(f.documentsDirectory(), &#x27;dnevnik-app.js&#x27;);
+try {
+  const r = new Request(&#x27;https://dominikselukov-blip.github.io/app/iphone.js&#x27;);
+  r.timeoutInterval = 10;
+  const t = await r.loadString();
+  if (t.startsWith(&#x27;// dnevnik&#x27;) &amp;&amp; t.trimEnd().endsWith(&#x27;// end&#x27;)) f.writeString(p, t);
+} catch (e) {}
+if (f.fileExists(p)) await eval(&#x27;(async()=&gt;{&#x27; + f.readString(p) + &#x27;\n})()&#x27;);
+else { const a = new Alert(); a.title = &#x27;Нет интернета&#x27;; a.message = &#x27;Для первого запуска нужен интернет.&#x27;; a.addAction(&#x27;Понятно&#x27;); await a.present(); }
+</textarea>
 <button data-later type="button">Просто посмотреть</button>
 </div><div data-os="android">
 <img src="icon.png" alt="">
@@ -361,6 +374,7 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
 const os=ios?'ios':/Android/.test(navigator.userAgent)?'android':'';
 if(os&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&!touched){$('inst').querySelectorAll('[data-os]').forEach(e=>e.hidden=e.dataset.os!=os);if(os=='android')$('inst').setAttribute('aria-labelledby','insta');$('inst').showModal();$(os=='ios'?'insth':'insta').focus()}
+$('copy').onclick=async()=>{const t=$('code'),b=$('copy');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.hidden=false;t.focus();t.select();try{ok=document.execCommand('copy')}catch{}if(ok)t.hidden=true}b.textContent=ok?'Код скопирован':'Скопируй код ниже сам'};
 $('inst').querySelectorAll('[data-later]').forEach(b=>b.onclick=()=>$('inst').close());
 }
 </script></body></html>
