@@ -140,9 +140,9 @@ dialog textarea{line-height:1.6;resize:vertical}
 #inst li{counter-increment:n;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;font-size:18px}
 #inst li::before{content:counter(n);width:40px;height:40px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:600}
 #inst li small{display:block;font-size:15px;color:var(--dim)}#inst svg{vertical-align:-4px}
-#later{margin-top:auto;color:var(--dim)}
+[data-later]{margin-top:auto;color:var(--dim)}#inst [hidden]{display:none}#apk{display:grid;place-items:center;min-height:56px;font-size:18px;text-decoration:none}
 </style>
-<dialog id="inst" aria-labelledby="insth"><div>
+<dialog id="inst" aria-labelledby="insth"><div data-os="ios">
 <img src="icon.png" alt="">
 <div><h1 id="insth" tabindex="-1" autofocus style="outline:0">Поставь дневник на iPhone</h1><p class="dim" style="margin-top:10px">Без App Store и компьютера.</p></div>
 <ol>
@@ -151,7 +151,17 @@ dialog textarea{line-height:1.6;resize:vertical}
 <li><span>Нажми «Добавить»<small>Дальше открывай дневник с иконки.</small></span></li>
 </ol>
 <p class="dim" style="font-size:15px">Если такого пункта нет, открой эту страницу в Safari.</p>
-<button id="later" type="button">Просто посмотреть</button>
+<button data-later type="button">Просто посмотреть</button>
+</div><div data-os="android">
+<img src="icon.png" alt="">
+<div><h1 id="insta" tabindex="-1" style="outline:0">Мой дневник для Android</h1><p class="dim" style="margin-top:10px">Уроки, домашка и оценки из твоего Кунделика.</p></div>
+<a class="full" id="apk" href="dnevnik.apk" download="dnevnik.apk">Скачать приложение</a>
+<ol>
+<li><span>Открой скачанный файл<small>Android спросит разрешение на установку, согласись.</small></span></li>
+<li><span>Нажми «Войти»<small>Логин и пароль вводятся на сайте Кунделика, приложение их не хранит. Нужен родительский аккаунт.</small></span></li>
+<li><span>Выбери, чей дневник<small>Через минуту появятся уроки. Данные остаются на этом телефоне.</small></span></li>
+</ol>
+<button data-later type="button">Просто посмотреть</button>
 </div></dialog>
 <div id="toast" role="status"></div>
 
@@ -349,7 +359,8 @@ navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* подсказка: на iPhone у иконки своя память, поэтому ставить лучше до первых записей */
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
-if(ios&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&!touched)$('inst').showModal();
-$('later').onclick=()=>$('inst').close();
+const os=ios?'ios':/Android/.test(navigator.userAgent)?'android':'';
+if(os&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&!touched){$('inst').querySelectorAll('[data-os]').forEach(e=>e.hidden=e.dataset.os!=os);if(os=='android')$('inst').setAttribute('aria-labelledby','insta');$('inst').showModal();$(os=='ios'?'insth':'insta').focus()}
+$('inst').querySelectorAll('[data-later]').forEach(b=>b.onclick=()=>$('inst').close());
 }
 </script></body></html>
